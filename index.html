@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Go Forth · Catechesis</title>
+  <!-- Font Awesome 6 (free) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+  <style>
+    /* ----- reset & base ----- */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+      background: #f4f7f6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ----- HERO: 100vw x 100dvh ----- */
+    .hero {
+      position: relative;
+      width: 100vw;
+      height: 100dvh;
+      background-image: url('https://images.pexels.com/photos/7610622/pexels-photo-7610622.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2');
+      background-size: cover;
+      background-position: center 30%;
+      background-repeat: no-repeat;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      isolation: isolate;
+      padding: 1.5rem;
+      flex-shrink: 0;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: rgba(10, 30, 20, 0.60);
+      backdrop-filter: blur(1.5px);
+      z-index: -1;
+    }
+
+    .hero-content {
+      max-width: 860px;
+      width: 100%;
+      color: white;
+      text-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+      padding: 0.5rem;
+    }
+
+    .hero h1 {
+      font-size: clamp(3rem, 12vw, 5.5rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+      margin-bottom: 0.2rem;
+    }
+
+    .hero h1 span {
+      display: block;
+      font-weight: 600;
+      font-size: 0.75em;
+      opacity: 0.95;
+      margin-top: 0.15rem;
+    }
+
+    .hero .subhead {
+      font-size: clamp(1.1rem, 2.8vw, 1.6rem);
+      font-weight: 400;
+      margin: 0.8rem 0 2.2rem;
+      opacity: 0.92;
+      letter-spacing: 0.3px;
+    }
+
+    .hero-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.2rem;
+      justify-content: center;
+      margin-top: 0.5rem;
+    }
+
+    /* ----- BUTTONS with PRIMARY GREEN ----- */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+      padding: 0.9rem 2.4rem;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 1.1rem;
+      border: none;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      text-decoration: none;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.20);
+      letter-spacing: 0.3px;
+    }
+
+    .btn-primary {
+      background: #2e7d32;
+      color: white;
+      border: 1px solid #2e7d32;
+    }
+
+    .btn-primary:hover {
+      background: #1b5e20;
+      transform: scale(1.03);
+      box-shadow: 0 12px 28px rgba(46, 125, 50, 0.4);
+    }
+
+    .btn-outline-light {
+      background: transparent;
+      color: white;
+      border: 2px solid white;
+      backdrop-filter: blur(4px);
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .btn-outline-light:hover {
+      background: white;
+      color: #1b3a2a;
+      transform: scale(1.03);
+      box-shadow: 0 8px 24px rgba(255, 255, 255, 0.2);
+    }
+
+    .btn i {
+      font-size: 1rem;
+    }
+
+    /* ===== CAROUSEL SECTION with title ===== */
+    .carousel-section {
+      max-width: 95%;
+      width: calc(100% - 2rem);
+      margin: 2.5rem auto 1.5rem;
+      background: white;
+      border-radius: 2.5rem;
+      box-shadow: 0 12px 32px -10px rgba(0, 0, 0, 0.10);
+      padding: 2.5rem 1.5rem 1.8rem;
+      border: 1px solid rgba(0, 0, 0, 0.03);
+      flex-shrink: 0;
+    }
+
+    /* Section title (the "Take a step..." text) */
+    .carousel-title {
+      text-align: center;
+      margin-bottom: 2rem;
+      padding: 0 0.5rem;
+    }
+
+    .carousel-title h2 {
+      font-size: clamp(1.8rem, 3vw, 2.6rem);
+      font-weight: 700;
+      color: #0f2a1e;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .carousel-title h2 i {
+      color: #2e7d32;
+      margin-right: 0.4rem;
+    }
+
+    .carousel-title .sub {
+      display: block;
+      font-size: clamp(1rem, 2vw, 1.3rem);
+      font-weight: 400;
+      color: #2d4d3a;
+      margin-top: 0.3rem;
+      letter-spacing: 0.2px;
+    }
+
+    .carousel-title .sub i {
+      color: #2e7d32;
+      margin: 0 0.3rem;
+    }
+
+    .carousel-wrapper {
+      position: relative;
+      overflow: hidden;
+      border-radius: 1.5rem;
+    }
+
+    .carousel-track {
+      display: flex;
+      transition: transform 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      will-change: transform;
+    }
+
+    .carousel-slide {
+      flex: 0 0 100%;
+      padding: 2rem 1.5rem;
+      text-align: center;
+      background: #fafff9;
+      border-radius: 1.5rem;
+      min-height: 200px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .carousel-slide .slide-icon {
+      font-size: 3.2rem;
+      color: #2e7d32;
+      margin-bottom: 0.75rem;
+      background: #eaf5ef;
+      width: 80px;
+      height: 80px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+    }
+
+    .carousel-slide h3 {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: #0f2a1e;
+      margin-bottom: 0.4rem;
+    }
+
+    .carousel-slide p {
+      font-size: 1.05rem;
+      color: #2d4d3a;
+      max-width: 420px;
+      line-height: 1.5;
+    }
+
+    /* ----- CAROUSEL CONTROLS ----- */
+    .carousel-controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1.2rem;
+      margin-top: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    .carousel-btn {
+      background: #2e7d32;
+      color: white;
+      border: none;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      font-size: 1.2rem;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.15s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 10px rgba(46, 125, 50, 0.25);
+    }
+
+    .carousel-btn:hover {
+      background: #1b5e20;
+      transform: scale(1.05);
+    }
+
+    .carousel-btn:focus-visible {
+      outline: 3px solid #fbbf24;
+      outline-offset: 2px;
+    }
+
+    .carousel-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* dots */
+    .carousel-dots {
+      display: flex;
+      gap: 0.6rem;
+      align-items: center;
+    }
+
+    .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #c8d6cf;
+      border: none;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.15s;
+      padding: 0;
+    }
+
+    .dot.active {
+      background: #2e7d32;
+      transform: scale(1.2);
+      box-shadow: 0 0 0 2px rgba(46, 125, 50, 0.2);
+    }
+
+    .dot:hover {
+      background: #2e7d32;
+      opacity: 0.7;
+    }
+
+    .dot:focus-visible {
+      outline: 3px solid #fbbf24;
+      outline-offset: 2px;
+    }
+
+    /* pause indicator */
+    .carousel-status {
+      font-size: 0.85rem;
+      color: #5a7a6a;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      margin-left: 0.5rem;
+      cursor: pointer;
+    }
+
+    .carousel-status i {
+      color: #2e7d32;
+    }
+
+    /* ----- FOOTER ----- */
+    .footer {
+      background: #0f2a1e;
+      color: #d0e2d8;
+      text-align: center;
+      padding: 1.5rem 1rem;
+      font-size: 1rem;
+      letter-spacing: 0.3px;
+      border-top: 3px solid #2e7d32;
+      margin-top: auto;
+      width: 100%;
+      flex-shrink: 0;
+    }
+
+    .footer a {
+      color: #a5d6a7;
+      font-weight: 600;
+      text-decoration: none;
+      transition: color 0.2s, text-shadow 0.2s;
+      border-bottom: 1px solid transparent;
+    }
+
+    .footer a:hover {
+      color: #c8e6c9;
+      text-shadow: 0 0 8px rgba(165, 214, 167, 0.3);
+      border-bottom-color: #a5d6a7;
+    }
+
+    .footer .footer-icon {
+      color: #2e7d32;
+      margin: 0 6px;
+    }
+
+    /* ----- MESSAGE OVERLAY ----- */
+    .msg-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 20, 10, 0.55);
+      backdrop-filter: blur(5px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+      padding: 1.5rem;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.3s ease, visibility 0.3s;
+    }
+
+    .msg-overlay.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .msg-box {
+      background: white;
+      max-width: 500px;
+      width: 100%;
+      padding: 2.5rem 2rem 2rem;
+      border-radius: 2.5rem;
+      box-shadow: 0 30px 60px rgba(0, 20, 10, 0.4);
+      text-align: center;
+      position: relative;
+      transform: scale(0.95);
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+      border-top: 6px solid #2e7d32;
+    }
+
+    .msg-overlay.active .msg-box {
+      transform: scale(1);
+    }
+
+    .msg-box .msg-icon {
+      font-size: 2.8rem;
+      color: #2e7d32;
+      margin-bottom: 0.3rem;
+    }
+
+    .msg-box h4 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #0f2a1e;
+      margin-bottom: 0.5rem;
+    }
+
+    .msg-box p {
+      font-size: 1.05rem;
+      color: #1a3426;
+      line-height: 1.6;
+      margin: 1rem 0 1.8rem;
+      word-break: break-word;
+    }
+
+    .msg-box .btn-close-msg {
+      background: #2e7d32;
+      color: white;
+      border: none;
+      padding: 0.7rem 2rem;
+      border-radius: 40px;
+      font-weight: 600;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: 0.15s;
+      box-shadow: 0 4px 12px rgba(46, 125, 50, 0.3);
+    }
+
+    .msg-box .btn-close-msg:hover {
+      background: #1b5e20;
+      transform: scale(1.02);
+    }
+
+    .msg-box .contact-highlight {
+      background: #eaf5ef;
+      border-radius: 40px;
+      padding: 0.4rem 1.2rem;
+      display: inline-block;
+      margin-top: 0.2rem;
+      font-weight: 500;
+      color: #1b4a2a;
+    }
+
+    /* ----- responsive ----- */
+    @media (max-width: 760px) {
+      .hero h1 {
+        font-size: clamp(2.6rem, 10vw, 3.8rem);
+      }
+      .carousel-section {
+        padding: 1.8rem 1rem 1.2rem;
+        margin: 1.5rem auto;
+      }
+      .carousel-title {
+        margin-bottom: 1.5rem;
+      }
+      .carousel-title h2 {
+        font-size: clamp(1.4rem, 4vw, 1.9rem);
+      }
+      .carousel-slide {
+        padding: 1.5rem 1rem;
+        min-height: 170px;
+      }
+      .carousel-slide .slide-icon {
+        width: 60px;
+        height: 60px;
+        font-size: 2.4rem;
+      }
+      .carousel-slide h3 {
+        font-size: 1.4rem;
+      }
+      .carousel-slide p {
+        font-size: 0.95rem;
+      }
+      .btn {
+        padding: 1.2rem 1.6rem;
+        font-size: 1rem;
+      }
+      .hero-buttons .btn {
+        width: 100%;
+        justify-content: center;
+      }
+      .carousel-controls {
+        gap: 0.8rem;
+      }
+      .carousel-btn {
+        width: 38px;
+        height: 38px;
+        font-size: 1rem;
+      }
+      .footer {
+        font-size: 0.9rem;
+        padding: 1.2rem 0.8rem;
+      }
+    }
+
+    @media (max-width: 450px) {
+      .hero {
+        padding: 1rem;
+      }
+      .carousel-section {
+        padding: 1.2rem 0.8rem 1rem;
+      }
+      .carousel-slide {
+        min-height: 150px;
+        padding: 1rem 0.8rem;
+      }
+      .carousel-slide .slide-icon {
+        width: 50px;
+        height: 50px;
+        font-size: 2rem;
+      }
+      .carousel-slide h3 {
+        font-size: 1.2rem;
+      }
+      .carousel-slide p {
+        font-size: 0.85rem;
+      }
+      .msg-box {
+        padding: 1.8rem 1.2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===== HERO SECTION ===== full viewport -->
+  <section class="hero">
+    <div class="hero-content">
+      <h1>
+        Go Forth!
+        <span>Make Disciples of all Nations</span>
+      </h1>
+      <p class="subhead"><i class="fas fa-church" style="margin-right: 8px;"></i> Empower your parish · Renew the mission</p>
+      <div class="hero-buttons">
+        <button class="btn btn-primary" id="registerParishBtn">
+          <i class="fas fa-pen-fancy"></i> Register your parish
+        </button>
+        <button class="btn btn-outline-light" id="getStartedBtn">
+          <i class="fas fa-arrow-right"></i> Get started with Catechesis
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== CAROUSEL SECTION with title ===== -->
+  <section class="carousel-section" aria-label="Features carousel">
+    <!-- Section Title -->
+    <div class="carousel-title">
+      <h2>
+        <i class="fas fa-seedling"></i> Take a step to modernize Catechesis.
+        <span class="sub"> Simplify the process, grow the mission. </span>
+      </h2>
+    </div>
+
+    <div class="carousel-wrapper">
+      <div class="carousel-track" id="carouselTrack" role="list">
+        <!-- Slide 1: Register -->
+        <div class="carousel-slide" role="listitem" aria-label="Slide 1: Register">
+          <div class="slide-icon"><i class="fas fa-user-plus"></i></div>
+          <h3>Register</h3>
+          <p>Easily register catechumens and parishioners with our streamlined digital intake system.</p>
+        </div>
+        <!-- Slide 2: Track -->
+        <div class="carousel-slide" role="listitem" aria-label="Slide 2: Track">
+          <div class="slide-icon"><i class="fas fa-chart-simple"></i></div>
+          <h3>Track</h3>
+          <p>Monitor progress, attendance, and milestones with real-time analytics and dashboards.</p>
+        </div>
+        <!-- Slide 3: Transfer -->
+        <div class="carousel-slide" role="listitem" aria-label="Slide 3: Transfer">
+          <div class="slide-icon"><i class="fas fa-arrow-right-arrow-left"></i></div>
+          <h3>Transfer</h3>
+          <p>Seamlessly transfer records between parishes, classes, or programs with one click.</p>
+        </div>
+        <!-- Slide 4: Progress -->
+        <div class="carousel-slide" role="listitem" aria-label="Slide 4: Progress">
+          <div class="slide-icon"><i class="fas fa-circle-check"></i></div>
+          <h3>Progress</h3>
+          <p>Celebrate milestones and track faith formation progress from inquiry to full initiation.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Controls -->
+    <div class="carousel-controls">
+      <button class="carousel-btn" id="prevBtn" aria-label="Previous slide">
+        <i class="fas fa-chevron-left"></i>
+      </button>
+
+      <div class="carousel-dots" id="dotsContainer" role="tablist">
+        <!-- dots injected by JS -->
+      </div>
+
+      <button class="carousel-btn" id="nextBtn" aria-label="Next slide">
+        <i class="fas fa-chevron-right"></i>
+      </button>
+
+      <div class="carousel-status" aria-live="polite">
+        <i class="fas fa-play" id="playPauseIcon"></i>
+        <span id="slideCounter">1 / 4</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== FOOTER ===== -->
+  <footer class="footer">
+    <span>Powered by</span>
+    <a href="https://ionstech.com.ng" target="_blank" rel="noopener noreferrer">
+      Ions Tech Limited
+    </a>
+    <span class="footer-icon">·</span>
+    <span>2026</span>
+  </footer>
+
+  <!-- ===== MESSAGE OVERLAY ===== -->
+  <div class="msg-overlay" id="msgOverlay">
+    <div class="msg-box">
+      <div class="msg-icon"><i class="fas fa-envelope"></i></div>
+      <h4>📬 Contact the developer</h4>
+      <p>
+        <i class="fas fa-envelope" style="color: #2e7d32; margin-right: 6px;"></i> 
+        <strong>learning@ionstech.com.ng</strong> <br />
+        <span class="contact-highlight"><i class="fab fa-whatsapp" style="color: #25D366;"></i> 09138231241 (WhatsApp)</span>
+      </p>
+      <button class="btn-close-msg" id="closeMsgBtn"><i class="fas fa-times"></i> Close</button>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      // ----- CAROUSEL LOGIC -----
+      const track = document.getElementById('carouselTrack');
+      const slides = track.querySelectorAll('.carousel-slide');
+      const totalSlides = slides.length;
+      let currentIndex = 0;
+      let autoPlayInterval = null;
+      let isPaused = false;
+
+      const prevBtn = document.getElementById('prevBtn');
+      const nextBtn = document.getElementById('nextBtn');
+      const dotsContainer = document.getElementById('dotsContainer');
+      const slideCounter = document.getElementById('slideCounter');
+      const playPauseIcon = document.getElementById('playPauseIcon');
+
+      // Create dots
+      slides.forEach((_, idx) => {
+        const dot = document.createElement('button');
+        dot.className = 'dot' + (idx === 0 ? ' active' : '');
+        dot.setAttribute('role', 'tab');
+        dot.setAttribute('aria-label', `Slide ${idx + 1}`);
+        dot.dataset.index = idx;
+        dot.addEventListener('click', () => goToSlide(idx));
+        dotsContainer.appendChild(dot);
+      });
+
+      const dots = dotsContainer.querySelectorAll('.dot');
+
+      function updateCarousel() {
+        track.style.transform = `translateX(-${currentIndex * 100}%)`;
+        // update dots
+        dots.forEach((dot, idx) => {
+          dot.classList.toggle('active', idx === currentIndex);
+          dot.setAttribute('aria-selected', idx === currentIndex);
+        });
+        // update counter
+        slideCounter.textContent = `${currentIndex + 1} / ${totalSlides}`;
+      }
+
+      function goToSlide(index) {
+        if (index < 0) index = totalSlides - 1;
+        if (index >= totalSlides) index = 0;
+        currentIndex = index;
+        updateCarousel();
+        resetAutoPlay();
+      }
+
+      function nextSlide() {
+        goToSlide(currentIndex + 1);
+      }
+
+      function prevSlide() {
+        goToSlide(currentIndex - 1);
+      }
+
+      // ----- AUTO-PLAY -----
+      function startAutoPlay() {
+        if (autoPlayInterval) clearInterval(autoPlayInterval);
+        if (!isPaused) {
+          autoPlayInterval = setInterval(nextSlide, 4000); // 4 seconds
+        }
+      }
+
+      function stopAutoPlay() {
+        if (autoPlayInterval) {
+          clearInterval(autoPlayInterval);
+          autoPlayInterval = null;
+        }
+      }
+
+      function resetAutoPlay() {
+        stopAutoPlay();
+        startAutoPlay();
+      }
+
+      function togglePause() {
+        isPaused = !isPaused;
+        if (isPaused) {
+          stopAutoPlay();
+          playPauseIcon.className = 'fas fa-pause';
+          playPauseIcon.parentElement.setAttribute('aria-label', 'Auto-rotation paused');
+        } else {
+          startAutoPlay();
+          playPauseIcon.className = 'fas fa-play';
+          playPauseIcon.parentElement.setAttribute('aria-label', 'Auto-rotation playing');
+        }
+      }
+
+      // Pause on hover (and touch devices)
+      const carouselWrapper = track.parentElement;
+      carouselWrapper.addEventListener('mouseenter', () => {
+        if (!isPaused) {
+          stopAutoPlay();
+        }
+      });
+      carouselWrapper.addEventListener('mouseleave', () => {
+        if (!isPaused) {
+          startAutoPlay();
+        }
+      });
+
+      // Also pause on focus (for accessibility)
+      const focusableElements = carouselWrapper.querySelectorAll('button, a, [tabindex]');
+      focusableElements.forEach(el => {
+        el.addEventListener('focus', () => {
+          if (!isPaused) stopAutoPlay();
+        });
+        el.addEventListener('blur', () => {
+          if (!isPaused) startAutoPlay();
+        });
+      });
+
+      // Event listeners
+      prevBtn.addEventListener('click', () => {
+        prevSlide();
+        resetAutoPlay();
+      });
+
+      nextBtn.addEventListener('click', () => {
+        nextSlide();
+        resetAutoPlay();
+      });
+
+      // Click on status to toggle pause
+      document.querySelector('.carousel-status').addEventListener('click', togglePause);
+
+      // Keyboard: arrow keys
+      document.addEventListener('keydown', (e) => {
+        if (e.target.closest('.carousel-section')) {
+          if (e.key === 'ArrowLeft') {
+            e.preventDefault();
+            prevSlide();
+            resetAutoPlay();
+          } else if (e.key === 'ArrowRight') {
+            e.preventDefault();
+            nextSlide();
+            resetAutoPlay();
+          }
+        }
+      });
+
+      // Initialize
+      updateCarousel();
+      startAutoPlay();
+
+      // ----- MESSAGE OVERLAY (existing) -----
+      const overlay = document.getElementById('msgOverlay');
+      const closeBtn = document.getElementById('closeMsgBtn');
+      const registerBtn = document.getElementById('registerParishBtn');
+      const getStartedBtn = document.getElementById('getStartedBtn');
+
+      function showMessage() {
+        overlay.classList.add('active');
+        document.body.style.overflow = 'hidden';
+        // Pause carousel when message is open
+        if (!isPaused) {
+          stopAutoPlay();
+        }
+      }
+
+      function hideMessage() {
+        overlay.classList.remove('active');
+        document.body.style.overflow = '';
+        // Resume auto-play if not paused
+        if (!isPaused) {
+          startAutoPlay();
+        }
+      }
+
+      registerBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        showMessage();
+      });
+
+      getStartedBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        showMessage();
+      });
+
+      closeBtn.addEventListener('click', hideMessage);
+
+      overlay.addEventListener('click', (e) => {
+        if (e.target === overlay) hideMessage();
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && overlay.classList.contains('active')) {
+          hideMessage();
+        }
+      });
+
+      // Clean up interval on page unload (optional)
+      window.addEventListener('beforeunload', () => {
+        stopAutoPlay();
+      });
+
+    })();
+  </script>
+
+</body>
+</html>
