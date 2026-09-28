@@ -25,7 +25,7 @@
     /* ----- HERO: 100vw x 100dvh ----- */
     .hero {
       position: relative;
-      width: 100vw;
+      width: 100%;
       height: 100dvh;
       background-image: url('https://images.pexels.com/photos/7610622/pexels-photo-7610622.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2');
       background-size: cover;
@@ -543,9 +543,14 @@
         <button class="btn btn-primary" id="registerParishBtn">
           <i class="fas fa-pen-fancy"></i> Register your parish
         </button>
-        <button class="btn btn-outline-light" id="getStartedBtn">
+        <!-- Get started button now redirects to CCMd link -->
+        <a href="https://ionstech.com.ng/ccmd/" class="btn btn-outline-light" id="getStartedBtn">
           <i class="fas fa-arrow-right"></i> Get started with Catechesis
-        </button>
+        </a>
+        <!-- New Login button -->
+        <a href="https://ionstech.com.ng/ccmd/" class="btn btn-outline-light" id="loginBtn">
+          <i class="fas fa-sign-in-alt"></i> Login
+        </a>
       </div>
     </div>
   </section>
@@ -784,7 +789,6 @@
       const overlay = document.getElementById('msgOverlay');
       const closeBtn = document.getElementById('closeMsgBtn');
       const registerBtn = document.getElementById('registerParishBtn');
-      const getStartedBtn = document.getElementById('getStartedBtn');
 
       function showMessage() {
         overlay.classList.add('active');
@@ -805,11 +809,6 @@
       }
 
       registerBtn.addEventListener('click', (e) => {
-        e.preventDefault();
-        showMessage();
-      });
-
-      getStartedBtn.addEventListener('click', (e) => {
         e.preventDefault();
         showMessage();
       });
